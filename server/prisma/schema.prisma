@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       String @id @default(uuid())
+  email    String @unique
+  password String
+  role     String @default("user")
+
+  isEmailVerified Boolean @default(false)
+
+  twoFAEnabled Boolean @default(false)
+  twoFASecret  String?
+
+  loginAttempts Int       @default(0)
+  lockUntil     DateTime?
+
+  lastLogin DateTime?
+
+  refreshToken String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // RELATIONS
+  sessions     Session[]
+  loginHistory LoginHistory[]
+  securityLogs SecurityLog[]
+}
+
+model Session {
+  id               String   @id @default(uuid())
+  userId           String
+  refreshTokenHash String
+  isRevoked        Boolean  @default(false)
+  ip               String?
+  userAgent        String?
+  expiresAt        DateTime
+  createdAt        DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model LoginHistory {
+  id       String   @id @default(uuid())
+  userId   String
+  ip       String
+  location String?
+  device   String?
+  date     DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SecurityLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  action    String
+  ip        String?
+  severity  String   @default("info")
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

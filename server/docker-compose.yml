@@ -1,0 +1,55 @@
+version: "3.9"
+
+services:
+  api:
+    build: .
+    container_name: feniks-api
+    restart: always
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - feniks-net
+
+  postgres:
+    image: postgres:15
+    container_name: feniks-db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: strongpassword
+      POSTGRES_DB: nutritionelite
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - feniks-net
+
+  redis:
+    image: redis:7
+    container_name: feniks-redis
+    restart: always
+    networks:
+      - feniks-net
+
+  nginx:
+    image: nginx:stable
+    container_name: feniks-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx:/etc/nginx/conf.d
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    depends_on:
+      - api
+    networks:
+      - feniks-net
+
+networks:
+  feniks-net:
+
+volumes:
+  postgres_data:

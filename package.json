@@ -1,0 +1,14 @@
+{
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "crypto": "^1.0.1",
+    "prisma": "^5.22.0",
+    "qrcode": "^1.5.4",
+    "speakeasy": "^2.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.3.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}

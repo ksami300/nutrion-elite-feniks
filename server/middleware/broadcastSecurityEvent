@@ -1,0 +1,7 @@
+export const broadcastSecurityEvent = (event) => {
+  wss.clients.forEach((client) => {
+    if (client.readyState === 1 && client.user?.role === "admin") {
+      client.send(JSON.stringify(event))
+    }
+  })
+}
